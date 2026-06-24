@@ -1,15 +1,15 @@
 ---
 name: html-explainer
 description: >
-  Create interactive single-file HTML visual explainers that make technical concepts
-  understandable to non-technical audiences. Use this when: the user wants to explain
-  a technical concept to non-technical people, provides code and asks for a visual
-  explanation, mentions "show this visually" or "make this understandable", is preparing
-  documentation/presentations/onboarding materials, or wants an interactive demo of
-  how something works. Also use when the user asks for a "demo page", "interactive guide",
-  "visual walkthrough", or "explain this like I'm 5". Even if the user doesn't explicitly
-  ask for a visual — if they're asking you to explain something technical and the audience
-  seems non-technical, offer this approach.
+  Build a single-file HTML page that explains a technical concept through interactive
+  visuals, analogies, and narrative — designed so a non-technical person can understand
+  it without reading any code. Use this skill whenever the user wants a visual,
+  interactive, or demo-style explanation of how something technical works. This includes:
+  "show this visually", "demo page", "visual guide/explainer", "interactive demo",
+  "explain like I'm five", "make it simple", or any request to communicate a technical
+  idea to people who don't code (investors, product teams, managers, students, clients,
+  onboarding materials). If the user is asking you to make a technical topic feel intuitive
+  to a non-engineer, build the HTML page.
 ---
 
 # HTML Explainer — Visual Guides for Non-Technical Audiences
