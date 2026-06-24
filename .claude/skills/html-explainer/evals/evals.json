@@ -1,0 +1,26 @@
+{
+  "skill_name": "html-explainer",
+  "evals": [
+    {
+      "id": 1,
+      "eval_name": "jwt-auth-flow",
+      "prompt": "Create a visual explainer for how JWT authentication works. Here's a simple Python example:\n\n```python\nimport jwt\nimport datetime\n\ndef create_token(user_id):\n    payload = {\n        \"user_id\": user_id,\n        \"exp\": datetime.datetime.utcnow() + datetime.timedelta(hours=1)\n    }\n    token = jwt.encode(payload, \"secret-key\", algorithm=\"HS256\")\n    return token\n\ndef verify_token(token):\n    try:\n        payload = jwt.decode(token, \"secret-key\", algorithms=[\"HS256\"])\n        return payload[\"user_id\"]\n    except jwt.ExpiredSignatureError:\n        return None\n```\n\nExplain this to someone who has never heard of JWT or authentication tokens.",
+      "expected_output": "A single HTML file that explains JWT auth using an analogy (like a hotel key card or concert wristband), shows the create/verify flow interactively, and includes the code as an optional behind-the-scenes section.",
+      "files": []
+    },
+    {
+      "id": 2,
+      "eval_name": "database-index",
+      "prompt": "I need to explain to my non-technical boss why we need to add indexes to our database. She keeps asking 'why is the website so slow?' and I need something visual she can understand. Can you create an interactive explainer about database indexes?",
+      "expected_output": "A single HTML file that explains database indexes using an analogy (like a book's table of contents or library catalog), shows the before/after of queries with and without indexes, and has an interactive demo where users can 'search' with and without an index to see the difference.",
+      "files": []
+    },
+    {
+      "id": 3,
+      "eval_name": "webhook-flow",
+      "prompt": "Create a visual guide explaining webhooks. Here's a simple example of a webhook handler:\n\n```python\nfrom flask import Flask, request, jsonify\n\napp = Flask(__name__)\n\n@app.route('/webhook', methods=['POST'])\ndef handle_webhook():\n    event = request.json\n    \n    if event['type'] == 'payment.success':\n        send_email(event['data']['email'], 'Payment confirmed!')\n        update_order_status(event['data']['order_id'], 'paid')\n    elif event['type'] == 'payment.failed':\n        send_email(event['data']['email'], 'Payment failed.')\n    \n    return jsonify({'status': 'ok'}), 200\n```\n\nMake it understandable for someone who doesn't code.",
+      "expected_output": "A single HTML file that explains webhooks using an analogy (like a doorbell or notification service), shows the event flow from trigger to action, includes the different event types interactively, and puts the code at the end as optional.",
+      "files": []
+    }
+  ]
+}
