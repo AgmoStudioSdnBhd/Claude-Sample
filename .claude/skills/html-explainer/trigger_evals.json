@@ -1,0 +1,22 @@
+[
+  {"query": "I need to explain to my non-technical boss how API authentication works. Can you create something visual she can understand?", "should_trigger": true},
+  {"query": "Create a visual explainer for how webhooks work, with interactive demos", "should_trigger": true},
+  {"query": "Make this code understandable for someone who doesn't code", "should_trigger": true},
+  {"query": "Show this visually — my team needs to understand rate limiting without reading docs", "should_trigger": true},
+  {"query": "I'm preparing onboarding materials and need an interactive demo page explaining how our caching layer works", "should_trigger": true},
+  {"query": "Can you explain database indexes like I'm five? Maybe with some visuals?", "should_trigger": true},
+  {"query": "My investor meeting is tomorrow and I need a simple visual guide to explain our microservices architecture", "should_trigger": true},
+  {"query": "Generate an interactive HTML page that shows how load balancing works — something a non-engineer can click through", "should_trigger": true},
+  {"query": "explain this like I'm 5", "should_trigger": true},
+  {"query": "Create a demo page showing the difference between REST APIs and GraphQL for our product team", "should_trigger": true},
+  {"query": "What's the time complexity of binary search?", "should_trigger": false},
+  {"query": "Fix the bug in my login function — it's returning 500 errors", "should_trigger": false},
+  {"query": "Write a Python script to scrape product prices from Amazon", "should_trigger": false},
+  {"query": "Refactor this class to follow SOLID principles", "should_trigger": false},
+  {"query": "Add unit tests for the payment processing module", "should_trigger": false},
+  {"query": "How do I set up CI/CD with GitHub Actions?", "should_trigger": false},
+  {"query": "Create a REST API endpoint for user registration with Express.js", "should_trigger": false},
+  {"query": "What's the difference between let and const in JavaScript?", "should_trigger": false},
+  {"query": "Optimize this SQL query — it's taking 10 seconds to run", "should_trigger": false},
+  {"query": "Review my pull request for the authentication middleware", "should_trigger": false}
+]

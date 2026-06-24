@@ -1,0 +1,23 @@
+{
+  "skill_name": "claude-api-demo",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "I want to show my product manager how Claude uses tools — like when it calls search or runs code. Can you make a visual demo that explains tool use simply?",
+      "expected_output": "Plain English explanation of tool use using an everyday analogy, a minimal Python code example showing tool use with the Claude API, and an interactive HTML visualization file that walks through the concept with clickable/animated demos.",
+      "files": []
+    },
+    {
+      "id": 2,
+      "prompt": "Can you explain how Claude's multi-agent setup works? Like when you spin up multiple agents to research different things at the same time.",
+      "expected_output": "Plain English explanation of multi-agent orchestration using a team/parallel work analogy, a simple Python code example showing how multiple agents are spawned and coordinated, and an interactive HTML visualization showing agents working in parallel.",
+      "files": []
+    },
+    {
+      "id": 3,
+      "prompt": "What are 'skills' in Claude? My client wants to understand how you know when to use the right workflow.",
+      "expected_output": "Plain English explanation of skills as reusable task-specific workflows, an analogy showing how skills trigger (like a restaurant knowing which chef handles which order), a minimal code example, and an interactive HTML visualization.",
+      "files": []
+    }
+  ]
+}
