@@ -1,0 +1,811 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>How AI Uses Tools — Interactive Guide</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --blue: #4a90d9;
+    --purple: #6c5ce7;
+    --green: #00b894;
+    --orange: #e17055;
+    --dark: #1e1e2e;
+    --bg: #f5f0eb;
+    --text: #2c2c2c;
+    --muted: #888;
+    --card-bg: #fff;
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 20px;
+  }
+
+  /* ── Header ── */
+  .header {
+    text-align: center;
+    padding: 32px 20px 24px;
+    max-width: 640px;
+  }
+  .header h1 { font-size: 26px; font-weight: 700; margin-bottom: 6px; }
+  .header .sub { color: var(--muted); font-size: 14px; }
+
+  /* ── Scene Container ── */
+  .scenes {
+    max-width: 640px;
+    width: 100%;
+    position: relative;
+    min-height: 420px;
+  }
+
+  .scene {
+    display: none;
+    background: var(--card-bg);
+    border-radius: 16px;
+    padding: 28px 24px;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+    animation: fadeUp 0.4s ease;
+  }
+  .scene.active { display: block; }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(12px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .scene .scene-num {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--blue);
+    font-weight: 600;
+    margin-bottom: 8px;
+  }
+  .scene h2 {
+    font-size: 20px;
+    font-weight: 600;
+    margin-bottom: 16px;
+    line-height: 1.3;
+  }
+  .scene p {
+    font-size: 15px;
+    line-height: 1.6;
+    margin-bottom: 12px;
+    color: #444;
+  }
+  .scene p strong { color: var(--text); }
+
+  /* ── Analogy Cards ── */
+  .analogy {
+    background: #f8f6f3;
+    border-radius: 12px;
+    padding: 16px 18px;
+    margin: 16px 0;
+    border-left: 4px solid var(--orange);
+  }
+  .analogy .label {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    color: var(--orange);
+    font-weight: 600;
+    margin-bottom: 6px;
+  }
+  .analogy p { margin-bottom: 6px; font-size: 14px; }
+
+  /* ── Limitation Grid ── */
+  .limit-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin: 16px 0;
+  }
+  .limit-item {
+    background: #faf8f6;
+    border-radius: 10px;
+    padding: 14px 16px;
+    text-align: center;
+    font-size: 14px;
+  }
+  .limit-item .emoji { font-size: 28px; display: block; margin-bottom: 6px; }
+  .limit-item .no { color: var(--orange); font-weight: 600; }
+
+  /* ── Toolbox ── */
+  .toolbox {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 16px 0;
+  }
+  .tool-chip {
+    background: #f0edff;
+    border: 2px solid transparent;
+    border-radius: 10px;
+    padding: 12px 16px;
+    font-size: 13px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    transition: all 0.3s ease;
+    cursor: default;
+  }
+  .tool-chip .icon { font-size: 20px; }
+  .tool-chip .tool-name { font-weight: 600; }
+  .tool-chip .tool-desc { color: var(--muted); font-size: 11px; }
+
+  .tool-chip.selected {
+    background: #e8f5e9;
+    border-color: var(--green);
+    transform: scale(1.05);
+    box-shadow: 0 2px 8px rgba(0,184,148,0.2);
+  }
+  .tool-chip.dimmed { opacity: 0.35; }
+
+  /* ── Thought Bubble ── */
+  .thought {
+    background: #f0edff;
+    border-radius: 16px;
+    padding: 14px 18px;
+    margin: 16px 0;
+    position: relative;
+    font-size: 14px;
+    line-height: 1.5;
+    font-style: italic;
+    color: var(--purple);
+  }
+  .thought::before {
+    content: '';
+    position: absolute;
+    top: -8px;
+    left: 24px;
+    width: 14px;
+    height: 14px;
+    background: #f0edff;
+    border-radius: 50%;
+  }
+  .thought .speaker {
+    font-style: normal;
+    font-weight: 700;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    color: var(--muted);
+    margin-bottom: 4px;
+  }
+
+  /* ── Conversation Flow ── */
+  .conv {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin: 16px 0;
+  }
+  .conv-row {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    opacity: 0;
+    transform: translateY(8px);
+    transition: all 0.3s ease;
+  }
+  .conv-row.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  .conv-avatar {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    flex-shrink: 0;
+    color: white;
+    font-weight: 700;
+  }
+  .conv-avatar.user { background: var(--blue); }
+  .conv-avatar.ai   { background: var(--purple); }
+  .conv-avatar.tool  { background: var(--green); }
+
+  .conv-bubble {
+    background: #f5f5f5;
+    border-radius: 12px;
+    padding: 10px 14px;
+    font-size: 14px;
+    line-height: 1.5;
+    flex: 1;
+  }
+  .conv-bubble code {
+    background: #e8e8e8;
+    padding: 1px 6px;
+    border-radius: 4px;
+    font-size: 12px;
+    font-family: 'SF Mono', monospace;
+  }
+
+  /* ── Try It Section ── */
+  .try-it {
+    margin-top: 20px;
+  }
+  .try-label {
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    color: var(--muted);
+    margin-bottom: 10px;
+    font-weight: 600;
+  }
+  .try-btns {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .try-btn {
+    background: #f5f5f5;
+    border: 2px solid #e8e8e8;
+    border-radius: 10px;
+    padding: 12px 16px;
+    font-size: 14px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    text-align: left;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .try-btn:hover {
+    border-color: var(--blue);
+    background: #f0f4ff;
+  }
+  .try-btn.active {
+    border-color: var(--blue);
+    background: #e8f0ff;
+  }
+  .try-btn .q-icon { font-size: 18px; }
+
+  /* ── Result Panel ── */
+  .result-panel {
+    margin-top: 16px;
+    background: #f8f8f8;
+    border-radius: 12px;
+    padding: 16px;
+    display: none;
+    animation: fadeUp 0.3s ease;
+  }
+  .result-panel.visible { display: block; }
+
+  .result-steps {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .result-step {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+  }
+  .result-step.visible { opacity: 1; }
+
+  .step-dot {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: 700;
+    color: white;
+    flex-shrink: 0;
+  }
+  .step-dot.think { background: var(--purple); }
+  .step-dot.pick  { background: var(--orange); }
+  .step-dot.call  { background: var(--green); }
+  .step-dot.answer { background: var(--blue); }
+
+  .step-text { font-size: 13px; line-height: 1.5; padding-top: 4px; }
+  .step-text strong { font-weight: 600; }
+
+  /* ── Navigation ── */
+  .nav {
+    display: flex;
+    gap: 10px;
+    margin-top: 24px;
+    max-width: 640px;
+    width: 100%;
+  }
+  .nav button {
+    background: var(--blue);
+    color: white;
+    border: none;
+    padding: 12px 24px;
+    border-radius: 10px;
+    font-size: 14px;
+    cursor: pointer;
+    transition: background 0.2s;
+    flex: 1;
+  }
+  .nav button:hover { background: #3a7bc8; }
+  .nav button:disabled { background: #ccc; cursor: default; }
+  .nav button.secondary { background: #e8e8e8; color: var(--text); }
+  .nav button.secondary:hover { background: #ddd; }
+
+  /* ── Progress Dots ── */
+  .progress {
+    display: flex;
+    gap: 6px;
+    justify-content: center;
+    margin-top: 16px;
+  }
+  .progress .dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #ddd;
+    transition: all 0.3s ease;
+  }
+  .progress .dot.active { background: var(--blue); transform: scale(1.3); }
+  .progress .dot.done   { background: #a0c4e8; }
+
+  /* ── Code Box ── */
+  .code-box {
+    background: var(--dark);
+    color: #cdd6f4;
+    border-radius: 12px;
+    padding: 18px 20px;
+    margin-top: 24px;
+    font-family: 'SF Mono', 'Fira Code', monospace;
+    font-size: 12px;
+    line-height: 1.8;
+    overflow-x: auto;
+    max-width: 640px;
+    width: 100%;
+  }
+  .code-box .kw  { color: #cba6f7; }
+  .code-box .fn  { color: #89b4fa; }
+  .code-box .str { color: #a6e3a1; }
+  .code-box .cmt { color: #6c7086; font-style: italic; }
+  .code-box .num { color: #fab387; }
+
+  /* ── Key Insight ── */
+  .key-insight {
+    background: linear-gradient(135deg, #f0edff, #e8f5e9);
+    border-radius: 12px;
+    padding: 18px 20px;
+    margin: 16px 0;
+    text-align: center;
+    font-size: 15px;
+    line-height: 1.5;
+  }
+  .key-insight .icon { font-size: 24px; display: block; margin-bottom: 8px; }
+  .key-insight strong { color: var(--purple); }
+
+  /* ── Highlight ── */
+  .highlight {
+    background: #fff3cd;
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-weight: 600;
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>How AI Uses Tools</h1>
+  <p class="sub">An interactive guide to tool use &amp; tool choice — no coding knowledge needed</p>
+</div>
+
+<div class="scenes" id="scenes-container">
+
+  <!-- ═══════════ SCENE 1: The Problem ═══════════ -->
+  <div class="scene active" data-scene="1">
+    <div class="scene-num">Step 1 of 5 — The Problem</div>
+    <h2>🧠 AI is super smart… but stuck in a room</h2>
+
+    <p>Imagine a genius who has read <strong>millions of books</strong> and knows a lot about the world. But that genius lives in a room with <strong>no internet, no phone, and no way to check what's happening right now</strong>.</p>
+
+    <div class="analogy">
+      <div class="label">💡 Think of it this way</div>
+      <p>AI is like a brilliant chef who has memorized thousands of recipes — but has <strong>no kitchen, no fresh ingredients, and no way to look up today's menu trends</strong>.</p>
+    </div>
+
+    <div class="limit-grid">
+      <div class="limit-item">
+        <span class="emoji">🌤️</span>
+        <div class="no">Can't check weather</div>
+      </div>
+      <div class="limit-item">
+        <span class="emoji">🔢</span>
+        <div class="no">Can't do math</div>
+      </div>
+      <div class="limit-item">
+        <span class="emoji">🔍</span>
+        <div class="no">Can't search the web</div>
+      </div>
+      <div class="limit-item">
+        <span class="emoji">📁</span>
+        <div class="no">Can't read your files</div>
+      </div>
+    </div>
+
+    <p>So when you ask <em>"What's the weather in Tokyo?"</em> — the AI has to guess. It might say something that <strong>sounds right but is wrong</strong>.</p>
+
+    <div class="key-insight">
+      <span class="icon">🔑</span>
+      <strong>Key insight:</strong> AI's knowledge is frozen in time. It doesn't know what happened today — unless we give it tools.
+    </div>
+  </div>
+
+  <!-- ═══════════ SCENE 2: The Solution — Tools ═══════════ -->
+  <div class="scene" data-scene="2">
+    <div class="scene-num">Step 2 of 5 — The Solution</div>
+    <h2>🧰 Tools give AI superpowers</h2>
+
+    <p>Tools are like giving our genius chef <strong>a fully equipped kitchen</strong>. Now they can actually cook — not just talk about recipes.</p>
+
+    <p>When you give AI access to tools, it can <strong>do things it couldn't do on its own</strong>. Here's a sample toolbox:</p>
+
+    <div class="toolbox">
+      <div class="tool-chip">
+        <span class="icon">🌤️</span>
+        <div>
+          <div class="tool-name">get_weather</div>
+          <div class="tool-desc">Check current weather</div>
+        </div>
+      </div>
+      <div class="tool-chip">
+        <span class="icon">🔢</span>
+        <div>
+          <div class="tool-name">calculator</div>
+          <div class="tool-desc">Do precise math</div>
+        </div>
+      </div>
+      <div class="tool-chip">
+        <span class="icon">🔍</span>
+        <div>
+          <div class="tool-name">web_search</div>
+          <div class="tool-desc">Search the internet</div>
+        </div>
+      </div>
+      <div class="tool-chip">
+        <span class="icon">📁</span>
+        <div>
+          <div class="tool-name">read_file</div>
+          <div class="tool-desc">Read files on your computer</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="analogy">
+      <div class="label">💡 The important part</div>
+      <p>Each tool is like a <strong>specialist</strong> the AI can call. The AI doesn't need to know the weather itself — it just needs to know <em>who to ask</em>.</p>
+    </div>
+
+    <div class="key-insight">
+      <span class="icon">🔑</span>
+      <strong>Key insight:</strong> Tools don't make AI smarter — they give it <em>access</em> to information and actions it doesn't have on its own.
+    </div>
+  </div>
+
+  <!-- ═══════════ SCENE 3: Tool Choice ═══════════ -->
+  <div class="scene" data-scene="3">
+    <div class="scene-num">Step 3 of 5 — Tool Choice (The Smart Part)</div>
+    <h2>🤔 How does AI pick the right tool?</h2>
+
+    <p>When you give AI multiple tools, it doesn't just randomly pick one. It <strong>reads your question and chooses the best tool for the job</strong> — all by itself.</p>
+
+    <div class="analogy">
+      <div class="label">💡 Like a doctor diagnosing</div>
+      <p>A doctor has many instruments — stethoscope, thermometer, blood pressure cuff. When you describe your symptoms, they <strong>automatically pick the right tool</strong>. AI does the same with its tools.</p>
+    </div>
+
+    <p>Let's see it in action. Click a question and watch which tool gets selected:</p>
+
+    <div class="try-it">
+      <div class="try-label">👆 Try clicking a question</div>
+      <div class="try-btns">
+        <button class="try-btn" onclick="showToolChoice(0)">
+          <span class="q-icon">🌡️</span>
+          <span>"What's the weather in Tokyo?"</span>
+        </button>
+        <button class="try-btn" onclick="showToolChoice(1)">
+          <span class="q-icon">💰</span>
+          <span>"What's 15% of $2,847?"</span>
+        </button>
+        <button class="try-btn" onclick="showToolChoice(2)">
+          <span class="q-icon">📰</span>
+          <span>"What happened in the news today?"</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="result-panel" id="tool-choice-result">
+      <div class="result-steps" id="tool-choice-steps">
+        <!-- Filled by JS -->
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════ SCENE 4: Full Flow ═══════════ -->
+  <div class="scene" data-scene="4">
+    <div class="scene-num">Step 4 of 5 — The Full Conversation</div>
+    <h2>🗣️ What the conversation looks like</h2>
+
+    <p>Here's the full back-and-forth when you ask a question and AI uses a tool. It happens in <strong>less than a second</strong>, but let's slow it down:</p>
+
+    <div class="conv" id="conv-flow">
+      <div class="conv-row" data-conv="0">
+        <div class="conv-avatar user">Y</div>
+        <div class="conv-bubble"><strong>You:</strong> "What's the weather in Tokyo?"</div>
+      </div>
+      <div class="conv-row" data-conv="1">
+        <div class="conv-avatar ai">AI</div>
+        <div class="conv-bubble"><strong>AI thinks:</strong> "I don't know the current weather. But I have a tool called <code>get_weather</code> — I'll use that."</div>
+      </div>
+      <div class="conv-row" data-conv="2">
+        <div class="conv-avatar ai">AI</div>
+        <div class="conv-bubble"><strong>AI says:</strong> "Let me call <code>get_weather(city='Tokyo')</code>" <em>(this is the tool request)</em></div>
+      </div>
+      <div class="conv-row" data-conv="3">
+        <div class="conv-avatar tool">⚙</div>
+        <div class="conv-bubble"><strong>Tool runs:</strong> Connects to a weather service, fetches data, returns → <em>"Sunny, 28°C"</em></div>
+      </div>
+      <div class="conv-row" data-conv="4">
+        <div class="conv-avatar ai">AI</div>
+        <div class="conv-bubble"><strong>AI receives the result</strong> and now has the answer it needed.</div>
+      </div>
+      <div class="conv-row" data-conv="5">
+        <div class="conv-avatar ai">AI</div>
+        <div class="conv-bubble"><strong>AI answers you:</strong> "It's currently sunny in Tokyo, 28°C (82°F). Perfect weather for a walk!"</div>
+      </div>
+    </div>
+
+    <button onclick="playConv()" id="play-conv-btn" style="background:var(--purple);color:white;border:none;padding:10px 20px;border-radius:8px;cursor:pointer;font-size:13px;margin-top:8px;">▶ Play conversation</button>
+
+    <div class="key-insight" style="margin-top:20px;">
+      <span class="icon">🔑</span>
+      <strong>Key insight:</strong> The user only sees the first message and the last answer. Everything in between — thinking, tool choice, tool call — happens automatically.
+    </div>
+  </div>
+
+  <!-- ═══════════ SCENE 5: Under the Hood ═══════════ -->
+  <div class="scene" data-scene="5">
+    <div class="scene-num">Step 5 of 5 — Behind the Scenes</div>
+    <h2>🔧 What the code actually looks like</h2>
+
+    <p>For the curious — here's the Python code that makes this happen. You don't need to understand every line; just notice the <strong>structure</strong>:</p>
+
+    <div class="code-box">
+      <span class="cmt"># 1. Define tools the AI can use</span><br>
+      tools = [<br>
+      &nbsp;&nbsp;{<br>
+      &nbsp;&nbsp;&nbsp;&nbsp;<span class="str">"name"</span>: <span class="str">"get_weather"</span>,<br>
+      &nbsp;&nbsp;&nbsp;&nbsp;<span class="str">"description"</span>: <span class="str">"Get weather for a city"</span>,<br>
+      &nbsp;&nbsp;&nbsp;&nbsp;<span class="str">"input_schema"</span>: { <span class="str">"city"</span>: <span class="str">"string"</span> }<br>
+      &nbsp;&nbsp;}<br>
+      ]<br><br>
+      <span class="cmt"># 2. Ask the AI a question</span><br>
+      response = <span class="fn">client.messages.create</span>(<br>
+      &nbsp;&nbsp;model=<span class="str">"claude-opus-4-8"</span>,<br>
+      &nbsp;&nbsp;tools=tools,  <span class="cmt"># ← here's where we give it tools</span><br>
+      &nbsp;&nbsp;messages=[{<span class="str">"role"</span>: <span class="str">"user"</span>, <span class="str">"content"</span>: <span class="str">"Weather in Tokyo?"</span>}],<br>
+      )<br><br>
+      <span class="cmt"># 3. If AI wants to use a tool, run it</span><br>
+      <span class="kw">if</span> response.stop_reason == <span class="str">"tool_use"</span>:<br>
+      &nbsp;&nbsp;result = <span class="fn">get_weather</span>(city=<span class="str">"Tokyo"</span>)<br>
+      &nbsp;&nbsp;<span class="cmt"># result = "Sunny, 28°C"</span><br><br>
+      <span class="cmt"># 4. Send the result back to AI</span><br>
+      response = <span class="fn">client.messages.create</span>(…, messages=[<br>
+      &nbsp;&nbsp;{<span class="str">"role"</span>: <span class="str">"user"</span>, <span class="str">"content"</span>: <span class="str">"Weather in Tokyo?"</span>},<br>
+      &nbsp;&nbsp;{<span class="str">"role"</span>: <span class="str">"assistant"</span>, <span class="str">"content"</span>: response.content},<br>
+      &nbsp;&nbsp;{<span class="str">"role"</span>: <span class="str">"user"</span>, <span class="str">"content"</span>: [{<br>
+      &nbsp;&nbsp;&nbsp;&nbsp;<span class="str">"tool_result"</span>: <span class="str">"Sunny, 28°C"</span><br>
+      &nbsp;&nbsp;}]}<br>
+      ])<br>
+      <span class="cmt"># AI now answers with the real weather!</span>
+    </div>
+
+    <div class="analogy" style="margin-top:20px;">
+      <div class="label">📝 Summary</div>
+      <p><strong>1.</strong> Define what tools exist (name + what they do).</p>
+      <p><strong>2.</strong> Ask your question normally — no special syntax needed.</p>
+      <p><strong>3.</strong> AI decides on its own: "Do I need a tool? Which one?"</p>
+      <p><strong>4.</strong> The system runs the tool and gives AI the answer.</p>
+      <p><strong>5.</strong> AI gives you a complete, accurate response.</p>
+    </div>
+
+    <div class="key-insight">
+      <span class="icon">🎯</span>
+      <strong>That's it!</strong> The AI doesn't need to be told <em>when</em> to use a tool. It figures that out itself — that's the magic of tool choice.
+    </div>
+  </div>
+
+</div>
+
+<!-- Navigation -->
+<div class="nav">
+  <button id="prev-btn" class="secondary" onclick="prevScene()" disabled>← Back</button>
+  <button id="next-btn" onclick="nextScene()">Next →</button>
+</div>
+
+<!-- Progress dots -->
+<div class="progress" id="progress">
+  <div class="dot active"></div>
+  <div class="dot"></div>
+  <div class="dot"></div>
+  <div class="dot"></div>
+  <div class="dot"></div>
+</div>
+
+<script>
+  // ── Scene Navigation ──
+  let currentScene = 1;
+  const totalScenes = 5;
+
+  function showScene(n) {
+    if (n < 1 || n > totalScenes) return;
+    document.querySelectorAll('.scene').forEach(s => s.classList.remove('active'));
+    document.querySelector(`[data-scene="${n}"]`).classList.add('active');
+
+    // Update progress dots
+    document.querySelectorAll('.progress .dot').forEach((d, i) => {
+      d.classList.remove('active', 'done');
+      if (i + 1 < n) d.classList.add('done');
+      if (i + 1 === n) d.classList.add('active');
+    });
+
+    // Update nav buttons
+    document.getElementById('prev-btn').disabled = (n === 1);
+    const nextBtn = document.getElementById('next-btn');
+    if (n === totalScenes) {
+      nextBtn.textContent = '✓ Done';
+      nextBtn.disabled = true;
+    } else {
+      nextBtn.textContent = 'Next →';
+      nextBtn.disabled = false;
+    }
+
+    // Reset scene-specific interactive elements
+    if (n === 3) {
+      // Reset tool choice demo
+      document.getElementById('tool-choice-result').classList.remove('visible');
+      document.querySelectorAll('.try-btn').forEach(b => b.classList.remove('active'));
+    }
+    if (n === 4) {
+      // Reset conversation animation
+      document.querySelectorAll('.conv-row').forEach(r => r.classList.remove('visible'));
+      const btn = document.getElementById('play-conv-btn');
+      btn.textContent = '▶ Play conversation';
+      btn.disabled = false;
+      convPlaying = false;
+    }
+
+    currentScene = n;
+  }
+
+  function nextScene() { showScene(currentScene + 1); }
+  function prevScene() { showScene(currentScene - 1); }
+
+  // ── Tool Choice Demo ──
+  const toolScenarios = [
+    {
+      question: "What's the weather in Tokyo?",
+      tools: [
+        { name: 'get_weather', icon: '🌤️', desc: 'Check current weather' },
+        { name: 'calculator', icon: '🔢', desc: 'Do precise math' },
+        { name: 'web_search', icon: '🔍', desc: 'Search the internet' },
+      ],
+      picked: 0,
+      steps: [
+        { type: 'think', text: '<strong>AI reads:</strong> "What\'s the weather in Tokyo?" → This is about current weather conditions.' },
+        { type: 'pick', text: '<strong>Tool Choice:</strong> "I have <code>get_weather</code> — that matches perfectly. I\'ll use that."' },
+        { type: 'call', text: '<strong>Tool called:</strong> <code>get_weather(city="Tokyo")</code> → returns "Sunny, 28°C"' },
+        { type: 'answer', text: '<strong>AI answers:</strong> "It\'s currently sunny in Tokyo, 28°C (82°F)."' },
+      ]
+    },
+    {
+      question: "What's 15% of $2,847?",
+      tools: [
+        { name: 'get_weather', icon: '🌤️', desc: 'Check current weather' },
+        { name: 'calculator', icon: '🔢', desc: 'Do precise math' },
+        { name: 'web_search', icon: '🔍', desc: 'Search the internet' },
+      ],
+      picked: 1,
+      steps: [
+        { type: 'think', text: '<strong>AI reads:</strong> "What\'s 15% of $2,847?" → This is a math calculation.' },
+        { type: 'pick', text: '<strong>Tool Choice:</strong> "I have <code>calculator</code> — that\'s the right tool for math."' },
+        { type: 'call', text: '<strong>Tool called:</strong> <code>calculator("0.15 * 2847")</code> → returns 427.05' },
+        { type: 'answer', text: '<strong>AI answers:</strong> "15% of $2,847 is $427.05."' },
+      ]
+    },
+    {
+      question: "What happened in the news today?",
+      tools: [
+        { name: 'get_weather', icon: '🌤️', desc: 'Check current weather' },
+        { name: 'calculator', icon: '🔢', desc: 'Do precise math' },
+        { name: 'web_search', icon: '🔍', desc: 'Search the internet' },
+      ],
+      picked: 2,
+      steps: [
+        { type: 'think', text: '<strong>AI reads:</strong> "What happened in the news today?" → This needs current, real-time information.' },
+        { type: 'pick', text: '<strong>Tool Choice:</strong> "I have <code>web_search</code> — that can look up today\'s news."' },
+        { type: 'call', text: '<strong>Tool called:</strong> <code>web_search(query="today\'s news")</code> → returns top headlines' },
+        { type: 'answer', text: '<strong>AI answers:</strong> "Here are today\'s top stories…"' },
+      ]
+    }
+  ];
+
+  function showToolChoice(idx) {
+    const scenario = toolScenarios[idx];
+    const panel = document.getElementById('tool-choice-result');
+    const steps = document.getElementById('tool-choice-steps');
+
+    // Highlight active button
+    document.querySelectorAll('.try-btn').forEach((b, i) => {
+      b.classList.toggle('active', i === idx);
+    });
+
+    // Build steps
+    const dotColors = { think: 'think', pick: 'pick', call: 'call', answer: 'answer' };
+    const dotLabels = { think: '🧠', pick: '🎯', call: '⚙️', answer: '💬' };
+
+    steps.innerHTML = scenario.steps.map((s, i) =>
+      `<div class="result-step" data-step="${i}">
+        <div class="step-dot ${dotColors[s.type]}">${dotLabels[s.type]}</div>
+        <div class="step-text">${s.text}</div>
+      </div>`
+    ).join('');
+
+    panel.classList.add('visible');
+
+    // Animate steps in sequence
+    scenario.steps.forEach((_, i) => {
+      setTimeout(() => {
+        steps.querySelector(`[data-step="${i}"]`).classList.add('visible');
+      }, 300 + i * 400);
+    });
+  }
+
+  // ── Conversation Animation ──
+  let convPlaying = false;
+
+  function playConv() {
+    if (convPlaying) return;
+    convPlaying = true;
+
+    const btn = document.getElementById('play-conv-btn');
+    btn.textContent = '▶ Playing…';
+    btn.disabled = true;
+
+    // Reset
+    document.querySelectorAll('.conv-row').forEach(r => r.classList.remove('visible'));
+
+    const rows = document.querySelectorAll('.conv-row');
+    rows.forEach((row, i) => {
+      setTimeout(() => {
+        row.classList.add('visible');
+        if (i === rows.length - 1) {
+          btn.textContent = '↺ Replay';
+          btn.disabled = false;
+          convPlaying = false;
+        }
+      }, 400 + i * 600);
+    });
+  }
+</script>
+
+</body>
+</html>
